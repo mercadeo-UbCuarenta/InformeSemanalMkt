@@ -290,10 +290,10 @@ const uOf=tid=>T[tid].unidad;
 function scope(marca=st.marca,tienda=st.tienda){return B.tiendas.filter(t=>(marca==='todas'||t.unidad===marca)&&(!tienda||t.id===tienda)).map(t=>t.id)}
 function agg(semId,ids){
   const rows=B.datos.filter(r=>r.s===semId&&ids.includes(r.t));
-  const o={venta:0,ly:0,vc:0,lyc:0,meta:0,fac:0,und:0,traf:0,ext:0,ftraf:0,ses:0,chk:0,nuevas:[],n:rows.length};
+  const o={venta:0,ly:0,vc:0,lyc:0,meta:0,fac:0,und:0,traf:0,ext:0,trafx:0,ftraf:0,ses:0,chk:0,nuevas:[],n:rows.length};
   rows.forEach(r=>{o.venta+=r.venta;o.meta+=r.meta;o.fac+=r.fac;o.und+=r.und;o.ly+=r.ly;
     if(r.ly>0){o.vc+=r.venta;o.lyc+=r.ly}else if(r.venta>0)o.nuevas.push(T[r.t].nombre);
-    if(r.traf){o.traf+=r.traf;o.ftraf+=r.fac;if(r.ext)o.ext+=r.ext}
+    if(r.traf){o.traf+=r.traf;o.ftraf+=r.fac;if(r.ext){o.ext+=r.ext;o.trafx+=r.traf}}
     if(r.ses){o.ses+=r.ses;o.chk+=r.fac}});
   return o}
 function delta(semId,ids){
@@ -384,7 +384,7 @@ return `<section class="traffic-results fade" aria-label="Resultados de tráfico
 
 function performance(b){
   const ids=scope(),d=delta(st.sem,ids),a=d.a,dig=st.marca==='digital',c=a.meta?a.venta/a.meta:null;
-  const conv=dig?(a.ses?a.chk/a.ses:null):(a.traf?a.ftraf/a.traf:null),cap=a.ext?a.traf/a.ext:null;
+  const conv=dig?(a.ses?a.chk/a.ses:null):(a.traf?a.ftraf/a.traf:null),cap=a.ext?a.trafx/a.ext:null;
   const prevI=semIdx(st.sem)-1,pa=prevI>=0?agg(S[prevI].id,ids):null;
   let h=`<div class="kpis num fade">
    <div class="k"><small>Venta semana</small><div class="v">${M(a.venta)}</div><div class="s">${st.comp==='ly'&&a.nuevas.length&&a.ly?(()=>{const tv=a.venta/a.ly-1;return `<span class="${tv<0?'dn':'up'}">${tv<0?'▼':'▲'} ${P(Math.abs(tv),false)}</span> vs. año anterior (total) · <span class="${d.v<0?'dn':'up'}">${d.v==null?'':d.v<0?'▼':'▲'} ${P(d.v==null?null:Math.abs(d.v),false)}</span> tiendas comparables*`})():`<span class="${d.v<0?'dn':'up'}">${d.v==null?'':d.v<0?'▼':'▲'} ${P(d.v==null?null:Math.abs(d.v),false)}</span> ${d.lbl}${st.comp==='ly'&&a.nuevas.length?'*':''}`}</div></div>
